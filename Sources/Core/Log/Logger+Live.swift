@@ -5,13 +5,19 @@ import Glibc
 import Darwin
 #endif
 
+package nonisolated(unsafe) var logConfigLiveLogMaxLines: Int?
 private nonisolated(unsafe) var liveLog: LiveLog?
 private let liveLogLock = NSLock()
 
 package extension Logger {
   var live: LiveLog? { liveLogLock.withLock { liveLog } }
   func liveSection(_ header: String, block: @Sendable () async throws -> Void) async rethrows {
-    let this = LiveLog()
+      let this: LiveLog
+      if let logConfigLiveLogMaxLines {
+          this = LiveLog(maxLines: logConfigLiveLogMaxLines)
+      } else {
+          this = LiveLog()
+      }
     liveLogLock.withLock { liveLog = this }
     try await this.with(header: header) { try await block() }
   }

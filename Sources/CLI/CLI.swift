@@ -21,6 +21,9 @@ struct CLI: AsyncParsableCommand, CommandRunning {
   @Option(name: [.customLong("root")], help: "Project root dir (default: current)", transform: toAbsolutePath)
   var rootDir: AbsolutePath?
 
+  @Option(name: [.customLong("live-log-max-lines")], help: "Maximum number of lines to display for live log sections (default: 5)")
+  var liveLogMaxLines: Int?
+
   @Flag(name: .long, help: "Show more debugging information")
   var verbose: Bool = false
 
@@ -28,5 +31,9 @@ struct CLI: AsyncParsableCommand, CommandRunning {
     if verbose {
       log.setLevel(.debug)
     }
+
+      if let liveLogMaxLines {
+          logConfigLiveLogMaxLines = liveLogMaxLines
+      }
   }
 }

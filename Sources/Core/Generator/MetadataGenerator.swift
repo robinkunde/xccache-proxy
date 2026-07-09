@@ -30,6 +30,13 @@ package class MetadataGenerator {
   private func _run() async throws {
     let graph = try await loadGraph()
 
+      // This can happen if a git command fails for example. SPM does not propagate the actual error, it just returns without a result.
+      // It does emit a log statement, but it often does not contain actionable info.
+      if graph.packages == graph.rootPackages {
+          log.live?.msgOnDone("Package resolution failed without error".red)
+          throw NSError(domain: "Unexpected result", code: 999)
+      }
+
     try outDir.mkdir()
     await withThrowingTaskGroup(of: Void.self) { group in
       for pkg in graph.packages {

@@ -14,6 +14,9 @@ extension CLI {
     var metadataDir: AbsolutePath?
 
     func run() async throws {
+        print(ProcessInfo.processInfo.environment)
+//        ProcessInfo.processInfo.environment.removeAll()
+
       try await log.liveSection("Resolving umbrella package dependencies".blue) {
         parent.handleUniversalArgs()
 
